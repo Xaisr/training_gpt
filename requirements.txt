@@ -1,0 +1,16 @@
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.5
+matplotlib==3.11.2
+mnist1d==0.0.2.post1
+torchview==0.2.7
+torchviz==0.0.3
+graphviz==0.21
+nnviz==1.0.0
+pygraphviz==2.0.4
+notebook==7.6.5
+tokenizers==0.21.0
+scikit-learn>=1.5
+
+# Modal (cloud GPU jobs)
+modal>=1.7

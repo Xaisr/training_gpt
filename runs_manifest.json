@@ -1,0 +1,147 @@
+{
+  "project": "mini-GPT lifecycle: pretrain -> SFT -> chat (Modal, volume gpt-data)",
+  "corpus": {
+    "mix": "75% FineWeb-Edu / 20% Wikipedia / 5% Cosmopedia",
+    "n_tokens": 263817815,
+    "utf8_bytes": 1000421331,
+    "vocab_size": 8000
+  },
+  "runs": [
+    {
+      "run_dir": "runs/C320_L8_H5_T256_B64_fp32_a100",
+      "stage": "pretrain",
+      "run_id": "run1_colab_t4_partial_then_modal_a100",
+      "device": "NVIDIA A100-SXM4-40GB (Modal)",
+      "note": "continued from Colab T4 run (step ~4500); Modal run started fresh at step 0",
+      "config": {
+        "n_layer": 8, "n_heads": 5, "C": 320, "T": 256, "B": 64,
+        "vocab_size": 8000, "steps": 20000, "lr": 0.0003,
+        "drop_p": 0.05, "label_smoothing": 0.1, "seed": 1337,
+        "optimizer": "Adam", "weight_tying": true, "sdpa": true,
+        "precision": "fp32"
+      },
+      "results": {
+        "best_val": 4.387242317199707, "best_step": 19500,
+        "final_val": 4.374249458312988, "final_bpb": 1.66418174743711,
+        "final_ppl": 79.38, "status": "COMPLETE"
+      }
+    },
+    {
+      "run_dir": "runs/C320_L8_H5_T256_B128_bf16_h100_20261222_080125",
+      "stage": "pretrain",
+      "device": "NVIDIA H100 80GB HBM3",
+      "note": "CRASHED/abandoned early - only latest.pt on volume, no manifest/history"
+    },
+    {
+      "run_dir": "runs/C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "stage": "pretrain",
+      "run_tag": "C384_L10_H6_T512_B128_bf16_h100_20261222_092922",
+      "device": "NVIDIA H100 80GB HBM3",
+      "config": {
+        "n_layer": 10, "n_heads": 6, "C": 384, "T": 512, "B": 128,
+        "vocab_size": 8000, "steps": 14500, "lr": 0.0006,
+        "warmup_steps": 500, "lr_schedule": "warmup+cosine",
+        "drop_p": 0.05, "label_smoothing": 0.0, "seed": 1337,
+        "optimizer": "Adam", "weight_tying": true, "sdpa": true,
+        "precision": "bf16-autocast"
+      },
+      "results": {
+        "best_val": 4.012343883514404, "best_step": 14499,
+        "final_val": 4.012343883514404, "final_bpb": 1.5264948922142214,
+        "status": "COMPLETE"
+      },
+      "perf": { "wall_seconds": 364.9, "tokens_seen": 948416000, "tok_per_sec": 2599413.0 }
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_102130",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "device": "NVIDIA H100 80GB HBM3",
+      "config": {
+        "steps": 1200, "lr": 0.0001, "warmup_steps": 100,
+        "loss": "masked-response-only", "chat_format": "ChatML",
+        "vocab_size": 8002, "precision": "bf16-autocast"
+      },
+      "data": { "n_rows": 128900, "n_examples": 120000, "supervised_tokens": 54011725 },
+      "results": { "best_val": 2.824740171432495, "best_step": 1199, "status": "COMPLETE" },
+      "perf": { "wall_seconds": 117.3, "tok_per_sec": 668900.6 }
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_102856",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "device": "NVIDIA H100 80GB HBM3",
+      "config": {
+        "steps": 2000, "lr": 0.0001, "warmup_steps": 100,
+        "loss": "masked-response-only", "chat_format": "ChatML",
+        "vocab_size": 8002, "precision": "bf16-autocast"
+      },
+      "data": { "n_rows": 128900, "n_examples": 120000, "supervised_tokens": 54011725 },
+      "results": { "best_val": 2.7048072814941406, "best_step": 1999, "status": "COMPLETE" },
+      "perf": { "wall_seconds": 182.4, "tok_per_sec": 717300.1 }
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_132330",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "device": "NVIDIA H100 80GB HBM3",
+      "note": "answer-band filter 15-100 tok - dataset shrank to ~16k examples, overfit (train 0.35 / val 9.0); best.pt saved step-250",
+      "config": {
+        "steps": 2000, "lr": 0.0001, "warmup_steps": 100,
+        "loss": "masked-response-only", "chat_format": "ChatML",
+        "vocab_size": 8002, "precision": "bf16-autocast"
+      },
+      "data": { "n_rows": 118570, "n_examples": 120000, "supervised_tokens": 41917772 },
+      "results": { "best_val": 2.667747735977173, "best_step": 1999, "status": "COMPLETE" },
+      "perf": { "wall_seconds": 214.3, "tok_per_sec": 610331.8 }
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_140316",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "note": "CRASHED/abandoned - best.pt + latest.pt only, no manifest/history"
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_142854",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "note": "EMPTY - no artifacts on volume"
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_143005",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "note": "EMPTY - no artifacts on volume"
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_143316",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "device": "NVIDIA H100 80GB HBM3",
+      "note": "33/33/33 mix (TriviaQA + smol-smoltalk + magpie short-band); 500-step probe",
+      "config": {
+        "steps": 500, "lr": 0.0001, "warmup_steps": 100,
+        "loss": "masked-response-only", "chat_format": "ChatML",
+        "vocab_size": 8002, "precision": "bf16-autocast"
+      },
+      "data": { "n_rows": 33514, "n_examples": 99427, "supervised_tokens": 5417017 },
+      "results": { "best_val": 3.0639421939849854, "best_step": 499, "status": "COMPLETE" },
+      "perf": { "wall_seconds": 92.1, "tok_per_sec": 354943.7 }
+    },
+    {
+      "run_dir": "runs/sft_C384_L10_H6_20261222_143518",
+      "stage": "sft",
+      "base_run": "C384_L10_H6_T512_B128_bf16_h100_20261222_084432",
+      "device": "NVIDIA H100 80GB HBM3",
+      "note": "33/33/33 mix, 2000 steps - FINAL SFT model used for eval/chat",
+      "config": {
+        "steps": 2000, "lr": 0.0001, "warmup_steps": 100,
+        "loss": "masked-response-only", "chat_format": "ChatML",
+        "vocab_size": 8002, "precision": "bf16-autocast"
+      },
+      "data": { "n_rows": 33514, "n_examples": 99427, "supervised_tokens": 5417017 },
+      "results": { "best_val": 2.6725287437438965, "best_step": 1999, "status": "COMPLETE" },
+      "perf": { "wall_seconds": 184.7, "tok_per_sec": 708315.0 }
+    }
+  ]
+}

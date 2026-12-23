@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.pkl
+.DS_Store
+*.pt
+*.bin
+.venv/
+
+# ---- data / corpora (large, re-downloadable or on Modal Volume) ----
+*.txt
+!requirements.txt
+gpt/data/
+tokens_parts/
+*.parquet
+*.arrow
+*.jsonl
+*.safetensors
+hf/repos/
+Build-a-large-language-models.pdf
+
+# ---- secrets / credentials ----
+.env
+.env.*
+*.toml
+*token*
+*secret*
+*credential*
+*.key
+*.pem
+modal.toml
+training_strategy.md
+substack.md
